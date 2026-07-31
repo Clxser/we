@@ -25,7 +25,7 @@ func newBenchWorld(b *testing.B) *world.World {
 
 func execBenchTx(b *testing.B, w *world.World, f func(tx *world.Tx)) {
 	b.Helper()
-	<-w.Exec(f)
+	<-w.Do(f).Done()
 }
 
 func fillBenchArea(tx *world.Tx, area geo.Area) {

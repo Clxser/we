@@ -28,7 +28,7 @@ func TestPasteClipboardConsumingReleasesEntriesAfterPaste(t *testing.T) {
 			t.Fatalf("close world: %v", err)
 		}
 	}()
-	<-w.Exec(func(tx *world.Tx) {
+	<-w.Do(func(tx *world.Tx) {
 		if err := PasteClipboardConsuming(tx, cb, cube.Pos{}, cube.East, false, nil); err != nil {
 			t.Fatalf("PasteClipboardConsuming: %v", err)
 		}
@@ -38,7 +38,7 @@ func TestPasteClipboardConsumingReleasesEntriesAfterPaste(t *testing.T) {
 		if !parse.SameBlock(tx.Block(cube.Pos{0, 0, 1}), mcblock.Stone{}) {
 			t.Fatalf("rotated dense paste missed expected block at (0,0,1)")
 		}
-	})
+	}).Done()
 
 	if len(cb.Entries) != 0 {
 		t.Fatalf("consumed clipboard retained %d entries after paste, want released", len(cb.Entries))

@@ -53,5 +53,5 @@ func withWorldTx(t *testing.T, f func(tx *world.Tx)) {
 			t.Fatalf("close world: %v", err)
 		}
 	}()
-	<-w.Exec(f)
+	<-w.Do(f).Done()
 }

@@ -40,8 +40,8 @@ func (h *Handler) HandleItemUse(ctx *player.Context) {
 	if cfg, ok := h.heldBrush(); ok {
 		ctx.Cancel()
 		start := h.brushRayStart()
-		target := h.brushTarget(ctx.Val().Tx(), cfg, start)
-		if h.applyBrush(ctx.Val().Tx(), target, cfg) {
+		target := h.brushTarget(ctx.Tx, cfg, start)
+		if h.applyBrush(ctx.Tx, target, cfg) {
 			h.traceBrush(start, target, cfg)
 		} else {
 			h.brushTrace.Remove(h.p)
@@ -64,7 +64,7 @@ func (h *Handler) HandleItemUseOnBlock(ctx *player.Context, pos cube.Pos, face c
 	if cfg, ok := h.heldBrush(); ok {
 		ctx.Cancel()
 		target := service.BrushAnchorFromSurface(pos.Side(face), face, cfg)
-		if h.applyBrush(ctx.Val().Tx(), target, cfg) {
+		if h.applyBrush(ctx.Tx, target, cfg) {
 			h.traceBrush(h.brushRayStart(), target, cfg)
 		} else {
 			h.brushTrace.Remove(h.p)
