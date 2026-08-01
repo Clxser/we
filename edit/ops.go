@@ -144,7 +144,7 @@ func Center(tx *world.Tx, area geo.Area, blocks []world.Block, batch *history.Ba
 		setBlock(tx, pos, ChooseBlock(blocks, nil))
 		return pos
 	}
-	batch.SetBlock(tx, pos, ChooseBlock(blocks, nil))
+	batch.SetBlockFast(tx, pos, ChooseBlock(blocks, nil))
 	return pos
 }
 
@@ -568,15 +568,7 @@ func setBlock(tx *world.Tx, pos cube.Pos, block world.Block) {
 	if block == nil {
 		block = mcblock.Air{}
 	}
-	if liq, ok := block.(world.Liquid); ok {
-		tx.SetBlock(pos, nil, nil)
-		tx.SetLiquid(pos, liq)
-		return
-	}
-	tx.SetBlock(pos, block, nil)
-	if _, ok := tx.Liquid(pos); ok {
-		tx.SetLiquid(pos, nil)
-	}
+	history.SetBlockFast(tx, pos, block)
 }
 
 func highestSelectionY(tx *world.Tx, area geo.Area, x, z int) int {

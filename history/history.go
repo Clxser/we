@@ -83,10 +83,25 @@ func (b *Batch) rebuildIndex() {
 	}
 }
 
-// SetBlock records and writes a block. Passing nil writes air, matching
-// Dragonfly's SetBlock contract.
+// SetBlock records and writes a block without scheduling neighbouring block
+// updates. WorldEdit edits are authoritative bulk writes, so they must not
+// trigger support checks while the operation is still being applied.
 func (b *Batch) SetBlock(tx *world.Tx, pos cube.Pos, block world.Block) {
-	b.setBlock(tx, pos, block, nil)
+	b.setBlock(tx, pos, block, fastBlockSetOpts)
+}
+
+// SetBlockFast writes a block without history or neighbouring block updates.
+// It is for edit paths that intentionally do not create an undo batch.
+func SetBlockFast(tx *world.Tx, pos cube.Pos, block world.Block) {
+	if liq, ok := block.(world.Liquid); ok {
+		tx.SetBlock(pos, nil, fastBlockSetOpts)
+		tx.SetLiquid(pos, liq)
+		return
+	}
+	tx.SetBlock(pos, block, fastBlockSetOpts)
+	if _, ok := tx.Liquid(pos); ok {
+		tx.SetLiquid(pos, nil)
+	}
 }
 
 // SetBlockFast records and writes a block without scheduling neighbouring
